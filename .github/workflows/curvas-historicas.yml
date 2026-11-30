@@ -1,0 +1,33 @@
+name: curvas-historicas
+# Carga única (manual) do histórico mensal usado pelo painel de alarme.
+on:
+  workflow_dispatch:
+    inputs:
+      anos:
+        description: "Anos (ex.: 2015-2025)"
+        default: "2015-2025"
+permissions:
+  contents: write
+jobs:
+  curvas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SOF_KEY: ${{ secrets.SOF_KEY }}
+      SOF_SECRET: ${{ secrets.SOF_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Curvas mensais (API-SOF v4)
+        run: python -m src.coleta_curvas --anos "${{ inputs.anos }}" --orgaos 25 79 85 15
+      - name: Painel de alarme
+        run: pip install -q pandas && python -m src.alarme_site
+      - name: Commit
+        run: |
+          git config user.name "coleta-bot"
+          git config user.email "coleta-bot@users.noreply.github.com"
+          git add data/alarme/ site/alarme26.json
+          git diff --cached --quiet || git commit -m "chore(dados): curvas mensais ${{ inputs.anos }}"
+          git pull --rebase origin main
+          git push
