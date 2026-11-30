@@ -32,6 +32,13 @@ jobs:
         if: env.SOF_KEY != ''
         continue-on-error: true
         run: python -m src.empenhos_site --entrada data/empenhos --saida site/empenhos26.json
+      - name: Curvas mensais de execução (API-SOF v4, ano corrente)
+        if: env.SOF_KEY != ''
+        continue-on-error: true
+        run: python -m src.coleta_curvas --anos $(date +%Y) --orgaos 25 79 85 15
+      - name: Painel de alarme (projeção da execução final)
+        continue-on-error: true
+        run: pip install -q pandas && python -m src.alarme_site
       - name: Guardar foto diária dos empenhos (fora do git, 90 dias)
         if: env.SOF_KEY != ''
         uses: actions/upload-artifact@v4
@@ -43,7 +50,7 @@ jobs:
         run: |
           git config user.name "coleta-bot"
           git config user.email "coleta-bot@users.noreply.github.com"
-          git add site/*.json site/empenhos/ data/decretos/
+          git add site/*.json site/empenhos/ data/decretos/ data/alarme/
           git diff --cached --quiet || git commit -m "chore(dados): atualização diária $(date +%F)"
           git pull --rebase origin main   # alguém pode ter enviado código durante a coleta
           git push
