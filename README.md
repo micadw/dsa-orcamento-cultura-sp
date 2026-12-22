@@ -18,6 +18,14 @@ python -m src.coleta_sof --teste     # API-SOF v4 (exige SOF_KEY e SOF_SECRET no
 python -m http.server -d site        # local: http://localhost:8000 · publicado: https://micadw.github.io/dsa-orcamento-cultura-sp/
 ```
 
+**Painel de alarme de execução** (em construção): projeta a execução final de cada unidade e projeto-atividade a partir das curvas mensais de anos anteriores e sinaliza o risco de não executar até o corte do decreto de encerramento. Método em [`docs/alarme.md`](docs/alarme.md).
+
+```bash
+python -m src.coleta_curvas --teste   # curvas mensais da API-SOF v4
+python -m src.alarme_site             # site/alarme26.json
+python -m pytest tests
+```
+
 Notebooks: `notebooks/001_coleta.ipynb`, `notebooks/002_eda.ipynb`
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/micadw/dsa-orcamento-cultura-sp/blob/main/notebooks/002_eda.ipynb)
 
