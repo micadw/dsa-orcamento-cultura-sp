@@ -39,13 +39,6 @@ jobs:
       - name: Painel de alarme (projeção da execução final)
         continue-on-error: true
         run: pip install -q pandas && python -m src.alarme_site
-      - name: Guardar foto diária dos empenhos (fora do git, 90 dias)
-        if: env.SOF_KEY != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: empenhos-${{ github.run_id }}
-          path: data/empenhos/
-          retention-days: 90
       - name: Commit dos JSON do site
         run: |
           git config user.name "coleta-bot"
