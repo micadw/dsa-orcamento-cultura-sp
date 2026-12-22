@@ -38,13 +38,14 @@ CAMPOS = {
 LARG = {"org": 2, "uni": 2, "fun": 2, "sub": 3, "prog": 4, "pa": 4}
 PF = "[pessoa física]"
 MEI = "[microempreendedor individual]"
-# Razão social de MEI = 8 primeiros dígitos do CNPJ + nome completo do titular (pessoa natural).
-_RE_MEI = re.compile(r"^\s*\d{8}\s+\D")
+# Razão social de MEI = nome do titular (pessoa natural) com 8 dígitos do CNPJ antes
+# ou, no formato antigo, o CPF completo (11 dígitos, com ou sem pontuação) depois.
+_RE_MEI = re.compile(r"^\s*\d{8}\s+\D|(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}\s*$")
 
 
 def nome_publicavel(nome: str) -> str:
     """LGPD: o nome do titular de um MEI é dado pessoal; mostra só a categoria."""
-    return MEI if _RE_MEI.match(nome or "") else nome
+    return MEI if _RE_MEI.search(nome or "") else nome
 
 
 def mapear(cabecalho: list) -> dict:

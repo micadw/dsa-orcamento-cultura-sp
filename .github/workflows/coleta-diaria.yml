@@ -32,13 +32,6 @@ jobs:
         if: env.SOF_KEY != ''
         continue-on-error: true
         run: python -m src.empenhos_site --entrada data/empenhos --saida site/empenhos26.json
-      - name: Guardar foto diária dos empenhos (fora do git, 90 dias)
-        if: env.SOF_KEY != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: empenhos-${{ github.run_id }}
-          path: data/empenhos/
-          retention-days: 90
       - name: Commit dos JSON do site
         run: |
           git config user.name "coleta-bot"
